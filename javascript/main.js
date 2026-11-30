@@ -1,24 +1,8 @@
     document.addEventListener("DOMContentLoaded", () => {
-        const navToggle = document.getElementById("navToggle");
-        const navLinks = document.getElementById("navLinks");
         const form = document.getElementById("reservationForm");
         const statusBox = document.getElementById("formStatus");
         const submitBtn = document.getElementById("submitBtn");
-        const dateInput = document.getElementById("reservation_date");
-    
-        if (navToggle && navLinks) {
-        navToggle.addEventListener("click", () => {
-            const isOpen = navLinks.classList.toggle("open");
-            navToggle.setAttribute("aria-expanded", String(isOpen));
-        });
-    
-        navLinks.querySelectorAll("a").forEach((link) => {
-            link.addEventListener("click", () => {
-            navLinks.classList.remove("open");
-            navToggle.setAttribute("aria-expanded", "false");
-            });
-        });
-        }
+        const dateInput = document.getElementById("date");
     
         if (dateInput) {
         const today = new Date().toISOString().split("T")[0];
@@ -39,18 +23,17 @@
         function validateForm() {
         let valid = true;
     
-        const fullName = document.getElementById("full_name")?.value.trim() || "";
+        const fullName = document.getElementById("name")?.value.trim() || "";
         const email = document.getElementById("email")?.value.trim() || "";
         const phone = document.getElementById("phone")?.value.trim() || "";
+        const resDate = document.getElementById("date")?.value.trim() || "";
         const guests = Number(document.getElementById("guests")?.value || 0);
-        const resDate = document.getElementById("reservation_date")?.value.trim() || "";
-        const resTime = document.getElementById("reservation_time")?.value.trim() || "";
     
         if (fullName.length < 2) {
-            setFieldError("full_name", "Please enter your full name (at least 2 characters).");
+            setFieldError("name", "Please enter your full name (at least 2 characters).");
             valid = false;
         } else {
-            setFieldError("full_name", "");
+            setFieldError("name", "");
         }
     
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -63,31 +46,24 @@
     
         const phonePattern = /^[0-9+\-\s()]{7,20}$/;
         if (!phonePattern.test(phone)) {
-            setFieldError("phone", "Please enter a valid phone number.");
+            setFieldError("phone", "Please enter a valid telephone number.");
             valid = false;
         } else {
             setFieldError("phone", "");
         }
     
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(resDate)) {
+            setFieldError("date", "Please select a valid reservation date.");
+            valid = false;
+        } else {
+            setFieldError("date", "");
+        }
+    
         if (!Number.isInteger(guests) || guests < 1 || guests > 30) {
-            setFieldError("guests", "Guests must be between 1 and 30.");
+            setFieldError("guests", "Number of guests must be between 1 and 30.");
             valid = false;
         } else {
             setFieldError("guests", "");
-        }
-    
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(resDate)) {
-            setFieldError("reservation_date", "Please choose a reservation date.");
-            valid = false;
-        } else {
-            setFieldError("reservation_date", "");
-        }
-    
-        if (!/^\d{2}:\d{2}(:\d{2})?$/.test(resTime)) {
-            setFieldError("reservation_time", "Please choose a reservation time.");
-            valid = false;
-        } else {
-            setFieldError("reservation_time", "");
         }
     
         return valid;
@@ -100,7 +76,7 @@
             statusBox.className = "form-status";
     
             if (!validateForm()) {
-            statusBox.textContent = "Please fix the highlighted fields before submitting.";
+            statusBox.textContent = "Please correct the highlighted fields before submitting.";
             statusBox.classList.add("error");
             return;
             }
@@ -122,7 +98,7 @@
                 statusBox.classList.add("success");
                 form.reset();
             } else {
-                statusBox.textContent = (data && data.message) || "Unable to complete reservation.";
+                statusBox.textContent = (data && data.message) || "Unable to submit reservation.";
                 statusBox.classList.add("error");
             }
             } catch (err) {
@@ -130,7 +106,7 @@
             statusBox.classList.add("error");
             } finally {
             submitBtn.disabled = false;
-            submitBtn.textContent = "Confirm Reservation";
+            submitBtn.textContent = "Submit Reservation";
             }
         });
         }
